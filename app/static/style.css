@@ -51,11 +51,14 @@ select, .picker {
 
 #favorites { margin-bottom: 30px; }
 #favorites ul { list-style: none; margin: 10px 0 0; padding: 0; }
+#favorites li { display: grid; grid-template-columns: 1fr 44px; background: var(--wash); }
 #favorites li + li { margin-top: 2px; }
-#favorites button { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 18px; width: 100%; padding: 11px 14px; font: inherit; color: inherit; text-align: left; background: var(--wash); border: 0; border-left: 6px solid var(--ok); cursor: pointer; }
-#favorites button.empty { border-color: var(--empty); }
-#favorites button.full { border-color: var(--full); }
-#favorites button.off { border-color: var(--off); }
+#favorites .show { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 18px; width: 100%; padding: 11px 0 11px 14px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-left: 6px solid var(--ok); cursor: pointer; }
+#favorites .show.empty { border-color: var(--empty); }
+#favorites .show.full { border-color: var(--full); }
+#favorites .show.off { border-color: var(--off); }
+#favorites .remove { display: grid; place-items: center; padding: 0; color: var(--soft); background: none; border: 0; cursor: pointer; }
+#favorites .remove:hover { color: #fff; background: var(--ink); }
 #favorites strong { font-weight: 700; }
 #favorites small { grid-column: 1 / -1; font-size: 15px; color: var(--soft); }
 .favorite { display: block; margin: 0 0 16px; padding: 0; font: inherit; font-weight: 650; color: var(--ok); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

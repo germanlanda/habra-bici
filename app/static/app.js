@@ -204,7 +204,7 @@ function drawFavorites () {
   const mine = favorites.map((id) => stations.find((s) => s.id === id)).filter(Boolean)
   $('#favorites').hidden = mine.length === 0
   $('#favorites ul').replaceChildren(...mine.map((s) => {
-    const button = element('button', '', stateOf(s))
+    const button = element('button', '', `show ${stateOf(s)}`)
     button.type = 'button'
     button.append(
       element('strong', label(s)),
@@ -213,8 +213,16 @@ function drawFavorites () {
       element('small', s.in_service ? usualText(s.id) : 'Ahora está fuera de servicio')
     )
     button.addEventListener('click', () => showStation(s.id))
+
+    const remove = element('button', '', 'remove')
+    remove.type = 'button'
+    remove.title = 'Quitar de mis estaciones'
+    remove.setAttribute('aria-label', `Quitar ${label(s)} de mis estaciones`)
+    remove.innerHTML = '<svg width="14" height="14" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13"/></svg>'
+    remove.addEventListener('click', () => toggleFavorite(s.id))
+
     const row = element('li')
-    row.append(button)
+    row.append(button, remove)
     return row
   }))
 }
