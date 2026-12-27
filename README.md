@@ -4,6 +4,8 @@
 
 A las ocho de la mañana, ¿suele haber bici donde sales y hueco donde llegas?
 
+**[Abrir la aplicación](https://habra-bici.spaincentral.cloudapp.azure.com)**, funcionando en Azure con datos reales.
+
 El Ayuntamiento de Zaragoza publica cuántas bicis hay **ahora** en cada una de las 276 estaciones de Bizi, pero no lo que es habitual a cada hora. Este proyecto lo va guardando y responde a esa pregunta con el historial.
 
 ```
