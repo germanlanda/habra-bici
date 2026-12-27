@@ -59,11 +59,106 @@ function drawMap () {
   }
 }
 
-function fillForm () {
-  for (const name of ['origin', 'destination']) {
-    form[name].replaceChildren(...stations.map((s) => new Option(label(s), s.id)))
+// Sin tildes ni mayúsculas, para que "avila" encuentre "Ávila".
+const simple = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+// Estaciones cuyo nombre, o número, empieza por lo escrito. Sin nada escrito, todas.
+function search (text) {
+  const wanted = simple(text).trim()
+  return stations.filter((s) => simple(s.name).startsWith(wanted) || String(s.number).startsWith(wanted))
+}
+
+const setStation = (name, id) => {
+  form[name].value = id
+  $(`#${name}-button`).textContent = label(stations.find((s) => s.id === id))
+}
+
+// Un desplegable como los demás, con un cuadro para buscar dentro.
+function makePicker (name) {
+  const field = $(`#${name}`)
+  const button = field.querySelector('.picker')
+  const panel = field.querySelector('.panel')
+  const input = panel.querySelector('input')
+  const list = panel.querySelector('ul')
+  let found = []
+  let active = 0
+
+  const mark = (index) => {
+    if (found.length === 0) return input.removeAttribute('aria-activedescendant')
+    active = index
+    for (const [i, option] of [...list.children].entries()) option.setAttribute('aria-selected', i === active)
+    input.setAttribute('aria-activedescendant', list.children[active].id)
   }
-  form.destination.selectedIndex = Math.min(1, stations.length - 1)
+  const show = () => list.children[active]?.scrollIntoView({ block: 'nearest' })
+  const fill = () => {
+    found = search(input.value)
+    list.replaceChildren(...found.map((s, i) => {
+      const option = element('li', label(s))
+      option.id = `${name}-option-${i}`
+      option.role = 'option'
+      option.addEventListener('mousemove', () => mark(i))
+      option.addEventListener('click', () => choose(s))
+      return option
+    }))
+    if (found.length === 0) list.append(element('li', 'Ninguna estación empieza así', 'none'))
+    mark(0)
+    list.scrollTop = 0
+  }
+  const open = () => {
+    input.value = ''
+    fill()
+    panel.hidden = false
+    button.setAttribute('aria-expanded', 'true')
+    mark(Math.max(0, found.findIndex((s) => s.id === Number(form[name].value))))
+    show()
+    // En pantallas táctiles no, para que el teclado no tape la lista.
+    if (matchMedia('(hover: hover)').matches) input.focus()
+  }
+  const close = () => {
+    panel.hidden = true
+    button.setAttribute('aria-expanded', 'false')
+  }
+  const choose = (s) => {
+    setStation(name, s.id)
+    close()
+    button.focus()
+    form[name].dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  button.addEventListener('click', () => panel.hidden ? open() : close())
+  button.addEventListener('keydown', (event) => {
+    const letter = event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey
+    if (!letter && event.key !== 'ArrowDown') return
+    if (event.key === 'ArrowDown') event.preventDefault()
+    if (panel.hidden) open()
+    input.focus() // la letra pulsada se escribe ya en el cuadro
+  })
+  input.addEventListener('input', fill)
+  // Lo que cuenta como cambio es elegir una estación, no escribir.
+  input.addEventListener('change', (event) => event.stopPropagation())
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      close()
+      button.focus()
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (found.length > 0) choose(found[active])
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (found.length === 0) return
+      mark((active + (event.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length)
+      show()
+    }
+  })
+  document.addEventListener('pointerdown', (event) => { if (!field.contains(event.target)) close() })
+  field.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !field.contains(event.relatedTarget)) close()
+  })
+}
+
+function fillForm () {
+  setStation('origin', stations[0].id)
+  setStation('destination', stations[Math.min(1, stations.length - 1)].id)
   form.hour.replaceChildren(...Array.from({ length: 24 }, (_, h) => new Option(`${h}:00`, h)))
   setTimeToNow()
 }
@@ -236,6 +331,14 @@ form.addEventListener('change', (event) => {
   if (event.target.name === 'origin') openStation(Number(form.origin.value)).catch(console.error)
   else if (selected !== null) drawStation()
 })
+makePicker('origin')
+makePicker('destination')
+$('#swap').addEventListener('click', () => {
+  const [origin, destination] = [Number(form.origin.value), Number(form.destination.value)]
+  setStation('origin', destination)
+  setStation('destination', origin)
+  form.origin.dispatchEvent(new Event('change', { bubbles: true }))
+})
 $('#favorite').addEventListener('click', () => toggleFavorite(selected))
 form.addEventListener('submit', (event) => event.preventDefault())
 for (const button of document.querySelectorAll('.tabs button')) {
@@ -250,7 +353,7 @@ try {
   await refresh()
   if (stations.length > 0) {
     const first = favorites.find((id) => stations.some((s) => s.id === id)) ?? stations[0].id
-    form.origin.value = first
+    setStation('origin', first)
     await Promise.all([answerTrip(), openStation(first)])
   }
 } catch (error) {

@@ -26,6 +26,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="¿Habrá bici?", lifespan=lifespan)
 
 
+@app.middleware("http")
+async def always_check_for_updates(request: Request, call_next):
+    # El navegador puede guardar la página, pero debe preguntar si ha cambiado.
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 def connection(request: Request) -> Iterator[psycopg.Connection]:
     with request.app.state.pool.connection() as conn:
         yield conn

@@ -23,8 +23,28 @@
       </section>
 
       <form id="trip">
-        <label>Salgo de <select name="origin" required></select></label>
-        <label>Llego a <select name="destination" required></select></label>
+        <div class="field" id="origin">
+          <span id="origin-label">Salgo de</span>
+          <button type="button" class="picker" id="origin-button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="origin-label origin-button"></button>
+          <div class="panel" hidden>
+            <input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="origin-list" aria-label="Buscar estación" autocomplete="off" spellcheck="false" placeholder="Escribe para buscar">
+            <ul id="origin-list" role="listbox" tabindex="-1" aria-labelledby="origin-label"></ul>
+          </div>
+          <input type="hidden" name="origin">
+        </div>
+        <div class="field" id="destination">
+          <span id="destination-label">Llego a</span>
+          <button type="button" id="swap" class="swap">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 14V2M1.5 5.5 5 2l3.5 3.5M11 2v12M7.5 10.5 11 14l3.5-3.5"/></svg>
+            Intercambiar
+          </button>
+          <button type="button" class="picker" id="destination-button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="destination-label destination-button"></button>
+          <div class="panel" hidden>
+            <input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="destination-list" aria-label="Buscar estación" autocomplete="off" spellcheck="false" placeholder="Escribe para buscar">
+            <ul id="destination-list" role="listbox" tabindex="-1" aria-labelledby="destination-label"></ul>
+          </div>
+          <input type="hidden" name="destination">
+        </div>
         <div class="when">
           <label>Día
             <select name="weekday">

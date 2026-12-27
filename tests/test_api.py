@@ -86,7 +86,9 @@ def test_wrong_questions(conn, client):
 
 
 def test_the_page_is_served(client):
-    assert "¿Habrá bici?" in client.get("/").text
+    page = client.get("/")
+    assert "¿Habrá bici?" in page.text
+    assert page.headers["Cache-Control"] == "no-cache"
 
 
 def test_demo_history_is_possible():
