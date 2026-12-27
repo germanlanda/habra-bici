@@ -34,6 +34,17 @@ select { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inhe
 .answer .wait { font-size: 19px; line-height: 1.3; padding: 5px 0; }
 .answer .error { grid-column: 1 / -1; }
 
+#favorites { margin-bottom: 30px; }
+#favorites ul { list-style: none; margin: 10px 0 0; padding: 0; }
+#favorites li + li { margin-top: 2px; }
+#favorites button { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 18px; width: 100%; padding: 11px 14px; font: inherit; color: inherit; text-align: left; background: var(--wash); border: 0; border-left: 6px solid var(--ok); cursor: pointer; }
+#favorites button.empty { border-color: var(--empty); }
+#favorites button.full { border-color: var(--full); }
+#favorites button.off { border-color: var(--off); }
+#favorites strong { font-weight: 700; }
+#favorites small { grid-column: 1 / -1; font-size: 15px; color: var(--soft); }
+.favorite { display: block; margin: 0 0 16px; padding: 0; font: inherit; font-weight: 650; color: var(--ok); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
 .tabs { display: inline-flex; border: 2px solid var(--ink); border-radius: 4px; margin-bottom: 14px; }
 .tabs button { font: inherit; font-weight: 650; padding: 6px 16px; border: 0; background: #fff; color: inherit; cursor: pointer; }
 .tabs [aria-pressed="true"] { background: var(--ink); color: #fff; }

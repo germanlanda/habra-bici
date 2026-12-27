@@ -11,6 +11,10 @@ API del Ayuntamiento ──> recolector ──> PostgreSQL ──> API ──> p
      (JSON)               (Python)                  (FastAPI)   (JavaScript)
 ```
 
+![La página con el mapa de Zaragoza y el estado de cada estación](docs/captura.png)
+
+Puedes guardar tus estaciones para verlas nada más abrir la página. La lista se queda en tu navegador, sin cuentas ni registro.
+
 ## Pruébalo en un minuto
 
 Necesitas [Docker](https://www.docker.com/). La demostración usa 14 estaciones reales con un historial **inventado**:

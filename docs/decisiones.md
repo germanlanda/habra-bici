@@ -63,16 +63,20 @@ HTML, CSS y JavaScript, con Leaflet para el mapa.
 - **Por qué:** es una sola pantalla. No hay nada que compilar y la sirve la propia API.
 - **A cambio:** con varias pantallas convendría React o similar.
 
+### 12. Estaciones guardadas en el navegador, sin cuentas
+- **Por qué:** saber qué estaciones usa alguien dice por dónde se mueve. Sin usuarios no hay datos personales que proteger.
+- **A cambio:** hay que guardarlas una vez en cada dispositivo. Al consultar lo habitual, el servidor recibe el número de estación, como en cualquier otra consulta.
+
 ## Puesta en marcha
 
-### 12. Un servidor con Docker Compose
+### 13. Un servidor con Docker Compose
 - **Por qué:** se arranca igual en un portátil, en Azure o en AWS, con una sola orden y un coste bajo.
 - **A cambio:** si el servidor cae, cae todo. Kubernetes lo evitaría, pero sería excesivo para esto. Las copias de seguridad hay que hacerlas aparte.
 
-### 13. Por defecto, solo se abre en tu ordenador
+### 14. Por defecto, solo se abre en tu ordenador
 La base de datos no se publica nunca. La página escucha en `127.0.0.1` hasta que se cambia `API_BIND`. Los contenedores no se ejecutan como administrador y no hay ninguna contraseña real en el repositorio.
 
-### 14. Una demostración separada y avisada
+### 15. Una demostración separada y avisada
 La demo usa otra base de datos, muestra un aviso amarillo y se niega a funcionar sin `DEMO=true`.
 
 - **Por qué:** quien visita el repositorio puede ver la página sin esperar tres semanas, y los datos inventados no se pueden mezclar con los reales.

@@ -17,6 +17,11 @@
       <h1>¿Habrá bici?</h1>
       <p>Mira si suele haber bici donde sales y hueco donde llegas.</p>
 
+      <section id="favorites" hidden>
+        <h2>Mis estaciones</h2>
+        <ul></ul>
+      </section>
+
       <form id="trip">
         <label>Salgo de <select name="origin" required></select></label>
         <label>Llego a <select name="destination" required></select></label>
@@ -37,6 +42,7 @@
       <section id="station" hidden>
         <h2 id="station-name"></h2>
         <p id="station-now"></p>
+        <button type="button" id="favorite" class="favorite"></button>
         <div class="tabs" role="group" aria-label="Qué mostrar">
           <button type="button" data-field="bike_share" aria-pressed="true">Hay bici</button>
           <button type="button" data-field="dock_share" aria-pressed="false">Hay hueco</button>

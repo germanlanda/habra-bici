@@ -8,6 +8,8 @@ let selected = null // estación abierta en el panel
 let week = []
 let field = 'bike_share'
 const markers = new Map()
+const weeks = new Map() // lo habitual en cada estación guardada
+let timeChosen = false // si no se ha tocado, el día y la hora siguen al reloj
 let map = null
 
 const getJSON = async (url) => {
@@ -49,7 +51,7 @@ function drawMap () {
   for (const s of stations) {
     if (!markers.has(s.id)) {
       const marker = L.circleMarker([s.lat, s.lon], { radius: 9, weight: 2, color: '#fff', fillOpacity: 1 })
-      marker.on('click', () => openStation(s.id)).bindTooltip('').addTo(map)
+      marker.on('click', () => showStation(s.id)).bindTooltip('').addTo(map)
       markers.set(s.id, marker)
     }
     const text = element('span', `${label(s)}: ${plural(s.bikes, 'bici', 'bicis')}, ${plural(s.docks, 'hueco', 'huecos')}`)
@@ -63,9 +65,63 @@ function fillForm () {
   }
   form.destination.selectedIndex = Math.min(1, stations.length - 1)
   form.hour.replaceChildren(...Array.from({ length: 24 }, (_, h) => new Option(`${h}:00`, h)))
+  setTimeToNow()
+}
+
+function setTimeToNow () {
   const now = new Date()
   form.weekday.value = now.getDay() || 7
   form.hour.value = now.getHours()
+}
+
+// La lista se queda en este navegador. El servidor no la guarda.
+const FAVORITES = 'habra-bici:estaciones'
+let favorites = []
+try {
+  const saved = JSON.parse(localStorage.getItem(FAVORITES))
+  if (Array.isArray(saved)) favorites = saved.filter(Number.isInteger)
+} catch {} // sin permiso para guardar o con datos estropeados, se empieza de cero
+
+function toggleFavorite (id) {
+  favorites = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id]
+  try { localStorage.setItem(FAVORITES, JSON.stringify(favorites)) } catch {}
+  drawStation()
+  loadFavorites().catch(console.error)
+}
+
+async function loadFavorites () {
+  drawFavorites()
+  await Promise.all(favorites
+    .filter((id) => stations.some((s) => s.id === id))
+    .map(async (id) => weeks.set(id, await getJSON(`api/stations/${id}/week`))))
+  drawFavorites()
+}
+
+function usualText (id) {
+  const when = `${form.weekday.selectedOptions[0].text}, ${form.hour.value}:00`
+  const slot = weeks.get(id)?.find((w) => w.weekday === Number(form.weekday.value) && w.hour === Number(form.hour.value))
+  return slot?.enough_data
+    ? `${when}: había bici el ${percent(slot.bike_share)} y hueco el ${percent(slot.dock_share)}`
+    : `${when}: faltan datos para saber lo habitual`
+}
+
+function drawFavorites () {
+  const mine = favorites.map((id) => stations.find((s) => s.id === id)).filter(Boolean)
+  $('#favorites').hidden = mine.length === 0
+  $('#favorites ul').replaceChildren(...mine.map((s) => {
+    const button = element('button', '', stateOf(s))
+    button.type = 'button'
+    button.append(
+      element('strong', label(s)),
+      element('span', plural(s.bikes, 'bici', 'bicis')),
+      element('span', plural(s.docks, 'hueco', 'huecos')),
+      element('small', s.in_service ? usualText(s.id) : 'Ahora está fuera de servicio')
+    )
+    button.addEventListener('click', () => showStation(s.id))
+    const row = element('li')
+    row.append(button)
+    return row
+  }))
 }
 
 function answerBox (title, slot, minDays) {
@@ -101,6 +157,13 @@ async function openStation (id) {
   drawStation()
 }
 
+// Abre una estación y baja hasta ella, que en el móvil queda fuera de la vista.
+function showStation (id) {
+  openStation(id)
+    .then(() => $('#station').scrollIntoView({ block: 'nearest' }))
+    .catch(console.error)
+}
+
 function drawStation () {
   const s = stations.find((station) => station.id === selected)
   if (!s) return
@@ -108,6 +171,8 @@ function drawStation () {
   $('#station-now').textContent = s.in_service
     ? `Ahora: ${plural(s.bikes, 'bici', 'bicis')} y ${plural(s.docks, 'hueco', 'huecos')}`
     : 'Ahora está fuera de servicio'
+
+  $('#favorite').textContent = favorites.includes(s.id) ? 'Quitar de mis estaciones' : 'Guardar en mis estaciones'
 
   const what = field === 'bike_share' ? 'bici' : 'hueco'
   const slots = new Map(week.map((slot) => [`${slot.weekday}-${slot.hour}`, slot]))
@@ -155,14 +220,23 @@ async function refresh () {
   const date = new Date(newest).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid' })
   $('#updated').textContent = `Última actualización: ${date}`
   drawMap()
+  if (form.hour.options.length === 0) fillForm()
+  else if (!timeChosen) {
+    setTimeToNow()
+    answerTrip()
+  }
   if (selected !== null) drawStation()
+  loadFavorites().catch(console.error)
 }
 
 form.addEventListener('change', (event) => {
+  if (['weekday', 'hour'].includes(event.target.name)) timeChosen = true
   answerTrip()
+  drawFavorites()
   if (event.target.name === 'origin') openStation(Number(form.origin.value)).catch(console.error)
   else if (selected !== null) drawStation()
 })
+$('#favorite').addEventListener('click', () => toggleFavorite(selected))
 form.addEventListener('submit', (event) => event.preventDefault())
 for (const button of document.querySelectorAll('.tabs button')) {
   button.addEventListener('click', () => {
@@ -175,8 +249,9 @@ for (const button of document.querySelectorAll('.tabs button')) {
 try {
   await refresh()
   if (stations.length > 0) {
-    fillForm()
-    await Promise.all([answerTrip(), openStation(stations[0].id)])
+    const first = favorites.find((id) => stations.some((s) => s.id === id)) ?? stations[0].id
+    form.origin.value = first
+    await Promise.all([answerTrip(), openStation(first)])
   }
 } catch (error) {
   console.error(error)
