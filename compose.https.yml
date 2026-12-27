@@ -1,0 +1,20 @@
+# HTTPS para un servidor con nombre propio. Se activa desde .env:
+#   COMPOSE_FILE=compose.yml:compose.https.yml
+#   DOMAIN=mi-nombre.example.com
+#   API_BIND=127.0.0.1:8000
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:?pon DOMAIN en .env}", "--to", "api:8000"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificados:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  certificados:

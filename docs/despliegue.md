@@ -3,10 +3,10 @@
 Sirve cualquier máquina Linux con Docker, en Azure, AWS u otro proveedor. **Antes de crear nada, mira el precio y pon una alerta de gasto.**
 
 ## 1. La máquina
-Una máquina virtual pequeña con Ubuntu. Con 1 GB de memoria debería bastar, aunque no se ha medido en un servidor real. Abre solo estos puertos:
+Una máquina virtual pequeña con Ubuntu. Funciona en una de Azure con 2 núcleos y 1 GB de memoria (Standard_B2ats_v2), con 2 GB de memoria de intercambio. Abre solo estos puertos:
 
 - **22** (SSH), si se puede solo desde tu dirección.
-- **80** (la página).
+- **80** y **443** (la página).
 
 El de PostgreSQL, 5432, **no se abre**.
 
@@ -41,7 +41,18 @@ sudo docker compose run --rm --build importer
 
 Descarga los tres últimos meses de CityBikes. En las pruebas usó unos 360 MB de memoria.
 
-## 5. Copias de seguridad
+## 5. HTTPS
+Hace falta un nombre que apunte al servidor; Azure da uno gratis en la configuración de la IP pública. En `.env`:
+
+```sh
+API_BIND=127.0.0.1:8000
+DOMAIN=mi-nombre.example.com
+COMPOSE_FILE=compose.yml:compose.https.yml
+```
+
+Y después `sudo docker compose up --build --detach`. [Caddy](https://caddyserver.com/) pide el certificado, lo renueva y recibe las visitas. Desde el servidor, la comprobación pasa a ser `curl http://localhost:8000/api/status`.
+
+## 6. Copias de seguridad
 Lo recogido por ti no se puede volver a descargar. Para guardar una copia:
 
 ```sh
@@ -56,12 +67,9 @@ sudo docker compose exec -T db pg_restore -U bici -d bici --clean --if-exists < 
 
 **`docker compose down -v` borra el historial.** Sin `-v`, se conserva.
 
-## 6. Actualizar
+## 7. Actualizar
 
 ```sh
 git pull
 sudo docker compose up --build --detach
 ```
-
-## Lo que falta para algo más serio
-La página va por HTTP. No tiene usuarios ni pide datos personales, pero con un dominio propio convendría añadir HTTPS, por ejemplo con Caddy.
