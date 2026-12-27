@@ -1,0 +1,43 @@
+# Demostración con un historial inventado. Usa su propia base de datos, que
+# desaparece al terminar, y no se conecta al Ayuntamiento.
+name: habra-bici-demo
+
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: postgresql://bici:demo@db:5432/bici
+    DEMO: "true"
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bici
+      POSTGRES_DB: bici
+      POSTGRES_PASSWORD: demo
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bici -d bici -h 127.0.0.1"]
+      interval: 3s
+      retries: 20
+
+  history:
+    <<: *app
+    command: ["python", "-m", "app.demo"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      history:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

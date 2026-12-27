@@ -1,0 +1,69 @@
+# ¿Habrá bici?
+
+[![Tests](https://github.com/germanlanda/habra-bici/actions/workflows/tests.yml/badge.svg)](https://github.com/germanlanda/habra-bici/actions/workflows/tests.yml)
+
+A las ocho de la mañana, ¿suele haber bici donde sales y hueco donde llegas?
+
+El Ayuntamiento de Zaragoza publica cuántas bicis hay **ahora** en cada una de las 276 estaciones de Bizi, pero no lo que es habitual a cada hora. Este proyecto lo va guardando y responde a esa pregunta con el historial.
+
+```
+API del Ayuntamiento ──> recolector ──> PostgreSQL ──> API ──> página con mapa
+     (JSON)               (Python)                  (FastAPI)   (JavaScript)
+```
+
+## Pruébalo en un minuto
+
+Necesitas [Docker](https://www.docker.com/). La demostración usa 14 estaciones reales con un historial **inventado**:
+
+```sh
+docker compose -f compose.demo.yml up --build --wait api
+```
+
+Abre <http://localhost:8001>. Para borrarla: `docker compose -f compose.demo.yml down`.
+
+## Úsalo con datos reales
+
+```sh
+cp .env.example .env      # y cambia la contraseña dentro
+docker compose up --build --detach
+```
+
+Abre <http://localhost:8000>. El mapa funciona desde la primera recogida. Los porcentajes aparecen cuando hay lecturas de **tres días distintos** a la misma hora del mismo día de la semana, es decir, en unas tres semanas.
+
+Para que recoja datos sin parar hace falta un servidor: [cómo desplegarlo](docs/despliegue.md).
+
+## La API
+
+| Dirección | Qué devuelve |
+|---|---|
+| `/api/stations` | Todas las estaciones con su última lectura |
+| `/api/stations/85/week` | Lo habitual en una estación por día y hora |
+| `/api/trip?origin=85&destination=77&weekday=1&hour=8` | Si suele haber bici al salir y hueco al llegar |
+| `/api/status` | Si los datos están al día |
+| `/docs` | Documentación interactiva |
+
+## Cómo está hecho
+
+- [Decisiones de diseño](docs/decisiones.md): qué se eligió, por qué y qué se pierde a cambio.
+- `app/source.py` descarga y valida, `app/collector.py` recoge cada 5 minutos, `app/db.py` contiene todo el SQL y `app/api.py` la API.
+
+Las pruebas necesitan un PostgreSQL con una base de datos `bici_test`:
+
+```sh
+pip install -r requirements-dev.txt
+pytest
+```
+
+En cada cambio, GitHub Actions pasa las pruebas con PostgreSQL y arranca los contenedores.
+
+## Límites
+
+- Dice lo que **ha pasado** otras veces, no predice. No tiene en cuenta la lluvia, los festivos ni los eventos.
+- Si el recolector se para, ese rato no se puede recuperar.
+- «Había bici» significa que la fuente contaba al menos una, aunque pudiera estar averiada.
+
+## Datos y uso de IA
+
+Origen de los datos: Ayuntamiento de Zaragoza, [condiciones de reutilización](https://www.zaragoza.es/sede/portal/aviso-legal#condiciones). La página muestra la fecha de la última actualización. Es un proyecto independiente, sin relación con el Ayuntamiento ni con Bizi. Mapa de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+El código y la documentación se han escrito con un asistente de IA (Claude).
