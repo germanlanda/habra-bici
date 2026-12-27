@@ -25,6 +25,6 @@ def conn():
     """Una base de datos vacía. Borra las tablas, así que exige que sea de pruebas."""
     with psycopg.connect(config.DATABASE_URL, autocommit=True) as connection:
         assert connection.info.dbname.endswith("_test"), "Usa una base de datos acabada en _test"
-        connection.execute("DROP TABLE IF EXISTS readings, stations, collections")
+        connection.execute("DROP TABLE IF EXISTS readings, stations, collections, imports")
         db.create_schema(connection)
         yield connection

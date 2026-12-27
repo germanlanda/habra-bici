@@ -12,6 +12,9 @@ SOURCE_URL = os.environ.get(
 )
 COLLECT_EVERY_SECONDS = int(os.environ.get("COLLECT_EVERY_SECONDS", "300"))
 
+# Historial de CityBikes, un archivo por mes.
+CITYBIKES_URL = os.environ.get("CITYBIKES_URL", "https://data.citybik.es/dumps/by-network")
+
 # Con DEMO=true la página avisa de que el historial es inventado.
 DEMO = os.environ.get("DEMO", "false").lower() == "true"
 

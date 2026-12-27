@@ -32,7 +32,13 @@ cp .env.example .env      # y cambia la contraseña dentro
 docker compose up --build --detach
 ```
 
-Abre <http://localhost:8000>. El mapa funciona desde la primera recogida. Los porcentajes aparecen cuando hay lecturas de **tres días distintos** a la misma hora del mismo día de la semana, es decir, en unas tres semanas.
+Abre <http://localhost:8000>. El mapa funciona desde la primera recogida, pero los porcentajes necesitan lecturas de **tres días distintos** a la misma hora del mismo día de la semana. Para no esperar semanas, importa el historial de los tres últimos meses que ha publicado [CityBikes](https://data.citybik.es):
+
+```sh
+docker compose run --rm --build importer
+```
+
+Con `docker compose run --rm importer python -m app.importer --months 12` se importa un año. Repetirlo no duplica nada.
 
 Para que recoja datos sin parar hace falta un servidor: [cómo desplegarlo](docs/despliegue.md).
 
@@ -49,6 +55,7 @@ Para que recoja datos sin parar hace falta un servidor: [cómo desplegarlo](docs
 ## Cómo está hecho
 
 - [Decisiones de diseño](docs/decisiones.md): qué se eligió, por qué y qué se pierde a cambio.
+- `app/importer.py` reconstruye el historial de CityBikes.
 - `app/source.py` descarga y valida, `app/collector.py` recoge cada 5 minutos, `app/db.py` contiene todo el SQL y `app/api.py` la API.
 
 Las pruebas necesitan un PostgreSQL con una base de datos `bici_test`:
@@ -63,11 +70,13 @@ En cada cambio, GitHub Actions pasa las pruebas con PostgreSQL y arranca los con
 ## Límites
 
 - Dice lo que **ha pasado** otras veces, no predice. No tiene en cuenta la lluvia, los festivos ni los eventos.
-- Si el recolector se para, ese rato no se puede recuperar.
+- Si el recolector se para, ese rato falta hasta que CityBikes publica el mes y se importa.
 - «Había bici» significa que la fuente contaba al menos una, aunque pudiera estar averiada.
 
 ## Datos y uso de IA
 
-Origen de los datos: Ayuntamiento de Zaragoza, [condiciones de reutilización](https://www.zaragoza.es/sede/portal/aviso-legal#condiciones). La página muestra la fecha de la última actualización. Es un proyecto independiente, sin relación con el Ayuntamiento ni con Bizi. Mapa de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+Origen de los datos: Ayuntamiento de Zaragoza, [condiciones de reutilización](https://www.zaragoza.es/sede/portal/aviso-legal#condiciones). La página muestra la fecha de la última actualización. Es un proyecto independiente, sin relación con el Ayuntamiento ni con Bizi.
+
+Historial importado: *Bike-share data by CityBikes contributors and available from https://data.citybik.es.* Tiene licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Este repositorio no incluye esos datos: cada uno los descarga de su origen. Mapa de [OpenStreetMap](https://www.openstreetmap.org/copyright).
 
 El código y la documentación se han escrito con un asistente de IA (Claude).

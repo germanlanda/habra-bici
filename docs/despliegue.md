@@ -33,8 +33,16 @@ curl http://localhost/api/status
 
 `up_to_date` debe ser `true`.
 
-## 4. Copias de seguridad
-El historial no se puede volver a descargar. Para guardar una copia:
+## 4. Importar el historial
+
+```sh
+sudo docker compose run --rm --build importer
+```
+
+Descarga los tres últimos meses de CityBikes. En las pruebas usó unos 360 MB de memoria.
+
+## 5. Copias de seguridad
+Lo recogido por ti no se puede volver a descargar. Para guardar una copia:
 
 ```sh
 sudo docker compose exec -T db pg_dump -U bici -Fc bici > bici.dump
@@ -48,7 +56,7 @@ sudo docker compose exec -T db pg_restore -U bici -d bici --clean --if-exists < 
 
 **`docker compose down -v` borra el historial.** Sin `-v`, se conserva.
 
-## 5. Actualizar
+## 6. Actualizar
 
 ```sh
 git pull

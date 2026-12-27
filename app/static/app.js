@@ -322,6 +322,12 @@ async function refresh () {
   const newest = stations.map((s) => s.observed_at).reduce((a, b) => (new Date(a) > new Date(b) ? a : b))
   const date = new Date(newest).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid' })
   $('#updated').textContent = `Última actualización: ${date}`
+  if (status.imported_from) {
+    const month = (text) => new Date(`${text}T12:00:00`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+    const [from, to] = [month(status.imported_from), month(status.imported_to)]
+    $('#history-months').textContent = from === to ? from : `de ${from} a ${to}`
+    $('#history').hidden = false
+  }
   drawMap()
   if (form.hour.options.length === 0) fillForm()
   else if (!timeChosen) {

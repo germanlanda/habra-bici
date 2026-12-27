@@ -1,6 +1,6 @@
 """Todo el SQL del proyecto."""
 
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import psycopg
@@ -121,6 +121,18 @@ def status(conn: psycopg.Connection) -> dict:
                    (SELECT max(last_seen) FROM stations) AS last_collection,
                    (SELECT min(started_at) FROM collections WHERE ok) AS collecting_since,
                    (SELECT count(*) FROM collections
-                    WHERE NOT ok AND started_at > now() - interval '1 day') AS failures_last_day
+                    WHERE NOT ok AND started_at > now() - interval '1 day') AS failures_last_day,
+                   (SELECT min(month) FROM imports) AS imported_from,
+                   (SELECT max(month) FROM imports) AS imported_to
             """
         ).fetchone()
+
+
+def own_collections(conn: psycopg.Connection) -> list[datetime]:
+    """Cuándo hemos recogido datos nosotros, en orden."""
+    rows = conn.execute("SELECT started_at FROM collections WHERE ok ORDER BY started_at").fetchall()
+    return [started_at for (started_at,) in rows]
+
+
+def imported_months(conn: psycopg.Connection) -> list[date]:
+    return [month for (month,) in conn.execute("SELECT month FROM imports").fetchall()]

@@ -1,7 +1,9 @@
 name: habra-bici
 
 x-app: &app
-  build: .
+  build:
+    context: .
+    target: app
   restart: unless-stopped
   environment: &env
     DATABASE_URL: postgresql://bici:${POSTGRES_PASSWORD:?copia .env.example como .env}@db:5432/bici
@@ -38,6 +40,15 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+
+  # Se ejecuta una vez, a mano: docker compose run --rm --build importer
+  importer:
+    <<: *app
+    build:
+      context: .
+      target: importer
+    restart: "no"
+    profiles: ["import"]
 
 volumes:
   datos:

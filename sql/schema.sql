@@ -30,3 +30,10 @@ CREATE TABLE IF NOT EXISTS collections (
     inserted   integer NOT NULL DEFAULT 0,   -- lecturas nuevas guardadas
     error      text
 );
+
+-- Meses de historial importados de CityBikes. Evita importar dos veces.
+CREATE TABLE IF NOT EXISTS imports (
+    month       date PRIMARY KEY,            -- primer día del mes
+    imported_at timestamptz NOT NULL DEFAULT now(),
+    readings    integer NOT NULL
+);
